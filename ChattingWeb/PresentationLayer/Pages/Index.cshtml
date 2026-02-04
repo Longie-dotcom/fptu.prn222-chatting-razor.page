@@ -2,69 +2,74 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Chat";
-    // Example data - in a real app, this comes from your Model
-    var messages = new[] {
-        new { Name = "Other User", Text = "Hello! 👋", IsSelf = false },
-        new { Name = "Player Name", Text = "Hi! This works perfectly.", IsSelf = true }
-    };
 }
 
 <div id="scene">
-
-    <div id="background"></div>
+    <div id="join-ui">
+        <div class="join-frame">
+            <input id="name-input" type="text" maxlength="20" />
+            <button id="login-btn" class="sprite-btn login-btn"></button>
+        </div>
+    </div>
 
     <div id="chat-ui">
         <div class="chat-frame">
+            <div id="header">
+                <div class="name">MadDog Chatting</div>
+                <div class="buttons">
+                    <button id="close-btn" class="sprite-btn close-btn"></button>
+                    <button id="exit-btn" class="sprite-btn exit-btn"></button>
+                </div>
+            </div>
+
             <div class="chat-content">
-                @foreach (var msg in messages)
-                {
-                    var sideClass = msg.IsSelf ? "self" : "other";
-                    <div class="chat-group @sideClass">
-                        <div class="name-tag">
-                            <div class="tl"></div><div class="t"></div><div class="tr"></div>
-                            <div class="l"></div>
-                            <div class="body">@msg.Name</div>
-                            <div class="r"></div>
-                            <div class="bl"></div><div class="d"></div><div class="br"></div>
-                        </div>
-                        <div class="chat-bubble @sideClass">
-                            <div class="tl"></div><div class="t"></div><div class="tr"></div>
-                            <div class="l"></div>
-                            <div class="body">@msg.Text</div>
-                            <div class="r"></div>
-                            <div class="bl"></div><div class="d"></div><div class="br"></div>
-                        </div>
-                    </div>
-                }
             </div>
 
             <div class="input-area">
-                <input type="text" id="chat-input" placeholder="Type a message..." />
+                <div id="chat-input"
+                     class="chat-input"
+                     contenteditable="true"
+                     data-placeholder=""></div>
+
+                <input type="hidden" id="chat-raw" />
+            </div>
+
+            <div id="ui-buttons">
+                <button id="send-btn" class="sprite-btn send-btn"></button>
+
+                <button id="image-btn" class="sprite-btn image-btn"></button>
+                <input type="file"
+                       id="image-input"
+                       accept="image/*"
+                       hidden />
+
+                <button id="file-btn" class="sprite-btn file-btn"></button>
+                <input type="file"
+                       id="file-input"
+                       hidden />
+
+                <button id="emoji-btn" class="sprite-btn emoji-btn"></button>
             </div>
         </div>
     </div>
 
     <div id="emoji-ui">
-        <div class="emoji-frame">
-            <div class="emoji-content">
-                😀 😁 😂 🤣 😍
+        <div class="emoji-panel">
+            <div class="tl"></div><div class="t"></div><div class="tr"></div>
+            <div class="l"></div>
+            <div class="body">
+                <div class="emoji-content"></div>
             </div>
+            <div class="r"></div>
+            <div class="bl"></div><div class="d"></div><div class="br"></div>
         </div>
     </div>
-
-    <div id="ui-buttons">
-        <button id="emoji-btn" class="sprite-btn"></button>
-    </div>
-
 </div>
 
 <style>
-    /* 1. CUSTOM FONT SETUP */
     @@font-face {
         font-family: 'PlainWorld';
         src: url('@Url.Content("~/asset/font/PlainWorld.ttf")') format('truetype');
-        font-weight: normal;
-        font-style: normal;
     }
 
     * {
@@ -75,35 +80,100 @@
     }
 
     #scene {
-        position: relative;
         width: 100%;
         height: 100vh;
+        position: relative;
         overflow: hidden;
-        background: #fff;
     }
 
+    /* ================= JOIN MENU ================= */
+    #join-ui {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+
+    .join-frame {
+        width: 384px;
+        height: 150px;
+        background: url("@Url.Content("~/asset/frame/lobby-frame.png")") no-repeat center / 100% 100%;
+    }
+
+    .join-title {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    #name-input {
+        width: 100%;
+        height: 40px;
+        margin-left: 64px;
+        margin-top: 46px;
+        line-height: 32px;
+        color: white;
+        white-space: nowrap;
+        overflow: hidden;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 16px;
+    }
+
+    /* ================= FRAME ================= */
     #chat-ui {
         position: absolute;
         left: 50%;
         top: 50%;
         transform: translate(-50%, -50%);
-        z-index: 1;
     }
 
     .chat-frame {
-        width: 512px;
-        height: 544px;
+        width: 768px;
+        height: 800px;
         background: url("@Url.Content("~/asset/frame/chatbox-frame.png")") no-repeat center / 100% 100%;
         position: relative;
     }
 
+    /* ================= HEADER ================= */
+    #header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        height: 52px;
+        box-sizing: border-box;
+    }
+
+        /* Title */
+        #header .name {
+            font-size: 18px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-left: 30px;
+            margin-top: 14px;
+        }
+
+        /* Button group on the right */
+        #header .buttons {
+            margin-right: 30px;
+            margin-top: 14px;
+            flex-shrink: 0;
+        }
+
+    /* ================= CONTENT ================= */
     .chat-content {
         position: absolute;
-        inset: 40px 30px 80px 30px; /* Increased bottom inset to make room for input */
+        inset: 80px 30px 80px 30px;
         display: flex;
         flex-direction: column;
         gap: 20px;
         overflow-y: auto;
+        overflow-x: hidden; /* FIX SCROLL */
         scrollbar-width: none;
     }
 
@@ -111,11 +181,12 @@
             display: none;
         }
 
-    /* Name & Bubble Alignment */
     .chat-group {
         display: flex;
+        margin-top: 20px;
         flex-direction: column;
         gap: 4px;
+        min-width: 0;
     }
 
         .chat-group.self {
@@ -128,25 +199,40 @@
             align-items: flex-start;
         }
 
-    /* ================= NAME TAG (6x6) ================= */
-    .name-tag {
-        display: grid;
-        grid-template-columns: 6px auto 6px;
-        grid-template-rows: 6px auto 6px;
+    /* ================= NAME TAG (9-SLICE) ================= */
+    /* Avatar box */
+    .avatar {
+        width: 32px;
+        height: 32px;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+        image-rendering: pixelated;
+        flex-shrink: 0;
     }
 
-        .name-tag .body {
-            padding: 0 4px;
-            font-size: 16px;
-            color: #fff;
-            line-height: 1;
-        }
+    .name-tag {
+        display: inline-grid;
+        grid-template-columns: 6px minmax(0, max-content) 6px;
+        grid-template-rows: 6px auto 6px;
+        max-width: 100%;
+        min-width: 0;
+    }
 
         .name-tag > div {
             background-size: 100% 100%;
         }
 
-    /* Path Helpers for Razor */
+        .name-tag .body {
+            padding: 10px 10px 4px 10px;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background-repeat: repeat;
+        }
+
+    /* PLAYER NAME */
     .self .name-tag .tl {
         background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-tl.png")");
     }
@@ -187,85 +273,105 @@
         background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-br.png")");
     }
 
-    /* Other Name (Reuse player assets for now) */
-    .other .name-tag div {
-        opacity: 0.8;
+    /* ================= OTHER NAME TAG (9-SLICE) ================= */
+    .other > .name-tag {
+        color: white;
     }
-    /* Tint it slightly different if same assets */
+
     .other .name-tag .tl {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-tl.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-tl.png")");
     }
 
     .other .name-tag .t {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-t.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-t.png")");
         background-repeat: repeat-x;
     }
 
     .other .name-tag .tr {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-tr.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-tr.png")");
     }
 
     .other .name-tag .l {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-l.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-l.png")");
         background-repeat: repeat-y;
     }
 
     .other .name-tag .body {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-body.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-body.png")");
     }
 
     .other .name-tag .r {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-r.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-r.png")");
         background-repeat: repeat-y;
     }
 
     .other .name-tag .bl {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-bl.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-bl.png")");
     }
 
     .other .name-tag .d {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-d.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-d.png")");
         background-repeat: repeat-x;
     }
 
     .other .name-tag .br {
-        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-br.png")");
+        background-image: url("@Url.Content("~/asset/component/OtherName/other-name-br.png")");
     }
 
-    /* ================= BUBBLES (14x14) ================= */
+    /* ================= CHAT BUBBLE (9-SLICE) ================= */
     .chat-bubble {
         display: grid;
-        grid-template-columns: 14px auto 14px;
-        grid-template-rows: 14px auto 14px;
-        max-width: 320px;
+        grid-template-columns: 16px minmax(0, 1fr) 16px;
+        grid-template-rows: 16px auto 16px;
+        width: auto;
+        min-width: 0;
     }
-
-        .chat-bubble .body {
-            padding: 4px 8px;
-            font-size: 18px;
-            color: #000;
-            line-height: 1.2;
-        }
 
         .chat-bubble > div {
             background-size: 100% 100%;
         }
 
-    /* Self Bubble */
+        .chat-bubble .body {
+            padding: 4px 8px;
+            font-size: 16px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* Prevent the 9-slice body from collapsing if only emojis are present */
+        .chat-bubble .body, .name-tag .body {
+            min-height: 1.2em;
+            display: flow-root; /* Better handling of inline-blocks */
+        }
+
+    .chat-image {
+        max-width: 240px;
+        max-height: 240px;
+        image-rendering: pixelated;
+        display: block;
+    }
+
+    /* PLAYER BUBBLE */
     .self .chat-bubble .tl {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-tl.png")");
     }
 
     .self .chat-bubble .t {
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-t.png")");
         background-repeat: repeat-x;
     }
 
     .self .chat-bubble .tr {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-tr.png")");
     }
 
     .self .chat-bubble .l {
+        width: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-l.png")");
         background-repeat: repeat-y;
     }
@@ -275,38 +381,54 @@
     }
 
     .self .chat-bubble .r {
+        width: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-r.png")");
         background-repeat: repeat-y;
     }
 
     .self .chat-bubble .bl {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-bl.png")");
     }
 
     .self .chat-bubble .d {
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-d.png")");
         background-repeat: repeat-x;
     }
 
     .self .chat-bubble .br {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/PlayerTextBox/player-br.png")");
     }
 
-    /* Other Bubble */
+    /* OTHER BUBBLE */
+    .other > .chat-bubble {
+        color: white;
+    }
+
     .other .chat-bubble .tl {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-tl.png")");
     }
 
     .other .chat-bubble .t {
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-t.png")");
         background-repeat: repeat-x;
     }
 
     .other .chat-bubble .tr {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-tr.png")");
     }
 
     .other .chat-bubble .l {
+        width: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-l.png")");
         background-repeat: repeat-y;
     }
@@ -316,92 +438,856 @@
     }
 
     .other .chat-bubble .r {
+        width: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-r.png")");
         background-repeat: repeat-y;
     }
 
     .other .chat-bubble .bl {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-bl.png")");
     }
 
     .other .chat-bubble .d {
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-d.png")");
         background-repeat: repeat-x;
     }
 
     .other .chat-bubble .br {
+        width: 16px;
+        height: 16px;
         background-image: url("@Url.Content("~/asset/component/OtherTextbox/other-br.png")");
     }
 
-    /* Input Styling */
+    /* ================= INPUT ================= */
     .input-area {
         position: absolute;
-        bottom: 30px;
+        bottom: 8px;
         left: 30px;
         right: 30px;
     }
 
-    #chat-input {
-        width: 100%;
-        background: transparent;
-        border: none;
+    .chat-input {
+        width: 70%;
+        height: 40px;
+        line-height: 32px;
+        white-space: nowrap;
+        overflow: hidden;
         outline: none;
-        font-size: 18px;
-        color: #333;
-        padding: 5px;
+        background: transparent;
+        font-size: 16px;
     }
 
-    /* UI Widgets */
+
+        .chat-input.is-empty::before {
+            content: attr(data-placeholder);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+
+    /* ================= EMOJI ================= */
     #emoji-ui {
         position: absolute;
         right: 40px;
         bottom: 100px;
-        width: 220px;
-        height: 220px;
         display: none;
-        z-index: 2;
+        z-index: 10;
     }
 
-    .emoji-frame {
-        width: 100%;
-        height: 100%;
-        border: 6px solid transparent;
-        border-image: url("@Url.Content("~/asset/frame/emoji-frame.png")") 6 fill stretch;
+    .emoji-panel {
+        display: inline-grid;
+        grid-template-columns: 6px auto 6px;
+        grid-template-rows: 6px auto 6px;
     }
 
     .emoji-content {
-        padding: 16px;
-        font-size: 20px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px;
+        width: 180px;
     }
 
+    .emoji-panel .tl {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-tl.png")");
+    }
+
+    .emoji-panel .t {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-t.png")");
+        background-repeat: repeat-x;
+    }
+
+    .emoji-panel .tr {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-tr.png")");
+    }
+
+    .emoji-panel .l {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-l.png")");
+        background-repeat: repeat-y;
+    }
+
+    .emoji-panel .body {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-body.png")");
+    }
+
+    .emoji-panel .r {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-r.png")");
+        background-repeat: repeat-y;
+    }
+
+    .emoji-panel .bl {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-bl.png")");
+    }
+
+    .emoji-panel .d {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-d.png")");
+        background-repeat: repeat-x;
+    }
+
+    .emoji-panel .br {
+        background-image: url("@Url.Content("~/asset/component/PlayerName/player-name-br.png")");
+    }
+
+    /* This makes the emoji look like part of the text in the input */
+    .inline-emoji {
+        width: 32px;
+        height: 32px;
+        display: inline-block;
+        vertical-align: middle;
+        image-rendering: pixelated;
+        pointer-events: none;
+    }
+
+    /* Ensure picker items are visible and square */
+    .emoji-item {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        cursor: pointer;
+        image-rendering: pixelated;
+    }
+
+        .emoji-item:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+    /* Ensure the content container handles the grid correctly */
+    .emoji-content {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 10px;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    /* ================= BUTTON ================= */
     #ui-buttons {
         position: absolute;
-        right: 40px;
-        bottom: 40px;
-        z-index: 3;
+        right: 10px; /* ← THIS is your desired offset */
+        bottom: 10px;
+        display: flex;
+        flex-direction: row;
+        gap: 6px; /* spacing between buttons */
     }
+
 
     .sprite-btn {
-        width: 48px;
-        height: 48px;
+        width: 46px;
+        height: 46px;
         border: none;
-        background: url("@Url.Content("~/asset/button/btn-normal.png")") no-repeat center / contain;
+        background-color: transparent;
         cursor: pointer;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+        flex-shrink: 0;
     }
 
-        .sprite-btn:hover {
-            background-image: url("@Url.Content("~/asset/button/btn-hover.png")");
+    .login-btn {
+        width: 108px;
+        height: 44px;
+        background-image: url("@Url.Content("~/asset/component/LoginButton/login-button1.png")");
+    }
+
+        .login-btn:hover {
+            background-image: url("@Url.Content("~/asset/component/LoginButton/login-button2.png")");
         }
 
-        .sprite-btn:active {
-            background-image: url("@Url.Content("~/asset/button/btn-pressed.png")");
+        .login-btn:active {
+            background-image: url("@Url.Content("~/asset/component/LoginButton/login-button3.png")");
         }
+
+    .emoji-btn {
+        background-image: url("@Url.Content("~/asset/component/EmoteButton/emote-button1.png")");
+    }
+
+        .emoji-btn:hover {
+            background-image: url("@Url.Content("~/asset/component/EmoteButton/emote-button2.png")");
+        }
+
+        .emoji-btn:active {
+            background-image: url("@Url.Content("~/asset/component/EmoteButton/emote-button3.png")");
+        }
+
+    .image-btn {
+        background-image: url("@Url.Content("~/asset/component/UploadImageButton/upload-image-button1.png")");
+    }
+
+        .image-btn:hover {
+            background-image: url("@Url.Content("~/asset/component/UploadImageButton/upload-image-button2.png")");
+        }
+
+        .image-btn:active {
+            background-image: url("@Url.Content("~/asset/component/UploadImageButton/upload-image-button3.png")");
+        }
+
+    .file-btn {
+        background-image: url("@Url.Content("~/asset/component/UploadFileButton/upload-file-button1.png")");
+    }
+
+        .file-btn:hover {
+            background-image: url("@Url.Content("~/asset/component/UploadFileButton/upload-file-button2.png")");
+        }
+
+        .file-btn:active {
+            background-image: url("@Url.Content("~/asset/component/UploadFileButton/upload-file-button3.png")");
+        }
+
+    .send-btn {
+        background-image: url("@Url.Content("~/asset/component/SendButton/send-button1.png")");
+    }
+
+        .send-btn:hover {
+            background-image: url("@Url.Content("~/asset/component/SendButton/send-button2.png")");
+        }
+
+        .send-btn:active {
+            background-image: url("@Url.Content("~/asset/component/SendButton/send-button3.png")");
+        }
+
+    .close-btn {
+        width: 18px;
+        height: 18px;
+        margin-right: 12px;
+        background-image: url("@Url.Content("~/asset/component/CloseButton/close-button1.png")");
+    }
+
+        .close-btn:hover {
+            background-image: url("@Url.Content("~/asset/component/CloseButton/close-button2.png")");
+        }
+
+        .close-btn:active {
+            background-image: url("@Url.Content("~/asset/component/CloseButton/close-button3.png")");
+        }
+
+    .exit-btn {
+        width: 18px;
+        height: 18px;
+        background-image: url("@Url.Content("~/asset/component/ExitButton/exit-button1.png")");
+    }
+
+        .exit-btn:hover {
+            background-image: url("@Url.Content("~/asset/component/ExitButton/exit-button2.png")");
+        }
+
+        .exit-btn:active {
+            background-image: url("@Url.Content("~/asset/component/ExitButton/exit-button3.png")");
+        }
+
+    .uploading {
+        opacity: 0.6;
+        font-style: italic;
+    }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 
 <script>
-    const btn = document.getElementById("emoji-btn");
-    const emojiUI = document.getElementById("emoji-ui");
-    btn.addEventListener("click", () => {
-        emojiUI.style.display = emojiUI.style.display === "block" ? "none" : "block";
+    const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/chatHub")
+    .withAutomaticReconnect()
+    .build();
+
+    const CHUNK_SIZE = 1024 * 1024; // 1MB
+    const SELF_AVATAR  = "/asset/component/PlayerTextbox/player-cat.png";
+    const OTHER_AVATAR = "/asset/component/OtherTextbox/other-cat.png";
+
+    const joinUI = document.getElementById("join-ui");
+    const nameInput = document.getElementById("name-input");
+    const loginBtn = document.getElementById("login-btn");
+    const sendBtn = document.getElementById("send-btn");
+    const imageBtn   = document.getElementById("image-btn");
+    const imageInput = document.getElementById("image-input");
+    const fileBtn   = document.getElementById("file-btn");
+    const fileInput = document.getElementById("file-input");
+
+    let myUserName = null;
+    let myUserId = null;
+
+    loginBtn.addEventListener("click", async () => {
+        const name = nameInput.value.trim();
+        if (!name) return;
+
+        myUserName = name;
+        joinUI.style.display = "none";
+
+        await startConnection();
+    });
+
+    sendBtn.addEventListener("click", async () => {
+        const text = rawInput.value.trim();
+        if (!text) return;
+
+        connection.invoke("SendMessage", text);
+
+        rawInput.value = "";
+        chatInput.innerHTML = "";
+        updatePlaceholderState();
+    });
+
+    imageBtn.addEventListener("click", () => {
+        imageInput.click();
+    });
+
+    fileBtn.addEventListener("click", () => {
+        fileInput.click();
+    });
+
+    async function uploadImageAsync(file) {
+        try {
+            const form = new FormData();
+            form.append("Image", file);
+
+            const res = await fetch("/Index?handler=UploadImage", {
+                method: "POST",
+                body: form
+            });
+
+            if (!res.ok)
+                throw new Error("Upload failed");
+
+            const data = await res.json();
+            await connection.invoke("SendImage", data.path);
+        }
+        catch (err) {
+            console.error("Image upload error:", err);
+        }
+    }
+
+    async function uploadFileInChunks(file) {
+        const placeholder = addUploadPlaceholder("Uploading file… 0%");
+        const uploadId = crypto.randomUUID();
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+        const extension = file.name.split(".").pop();
+
+        for (let i = 0; i < totalChunks; i++) {
+            const start = i * CHUNK_SIZE;
+            const end = Math.min(start + CHUNK_SIZE, file.size);
+            const chunk = file.slice(start, end);
+
+            const form = new FormData();
+            form.append("chunk", chunk);
+            form.append("uploadId", uploadId);
+            form.append("chunkIndex", i);
+
+            const res = await fetch("/Index?handler=UploadChunk", {
+                method: "POST",
+                body: form
+            });
+
+            if (!res.ok) {
+                updateUploadPlaceholder(placeholder, "Upload failed ❌");
+                throw new Error("Chunk upload failed");
+            }
+
+            const percent = Math.floor(((i + 1) / totalChunks) * 100);
+            updateUploadPlaceholder(placeholder, `Uploading file… ${percent}%`);
+        }
+
+        const completeForm = new FormData();
+        completeForm.append("uploadId", uploadId);
+        completeForm.append("extension", extension);
+
+        const completeRes = await fetch("/Index?handler=CompleteUpload", {
+            method: "POST",
+            body: completeForm
+        });
+
+        if (!completeRes.ok) {
+            updateUploadPlaceholder(placeholder, "Upload failed ❌");
+            throw new Error("Complete upload failed");
+        }
+
+        const data = await completeRes.json();
+
+        removeUploadPlaceholder(placeholder);
+
+        connection.invoke("SendFile", data.path)
+            .catch(err => console.error("SendFile failed:", err));
+    }
+
+    nameInput.focus();
+
+    nameInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+            joinBtn.click();
+        }
+    });
+
+
+    imageInput.addEventListener("change", async () => {
+        const file = imageInput.files[0];
+        if (!file) return;
+
+        // fire-and-forget
+        uploadImageAsync(file);
+
+        // reset input so same image can be picked again
+        imageInput.value = "";
+    });
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        uploadFileInChunks(file)
+            .catch(err => console.error("File upload error:", err));
+
+        fileInput.value = "";
+    });
+
+    function addUploadPlaceholder(text) {
+        const group = document.createElement("div");
+        group.className = "chat-group self uploading";
+        group.dataset.uploading = "true";
+
+        group.innerHTML = `
+            <div class="name-tag">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body">${escapeHtml(myUserName)}</div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+
+            <div class="chat-bubble self">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body">${escapeHtml(text)}</div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+        `;
+
+        document.querySelector(".chat-content").appendChild(group);
+        scrollChatToBottom();
+
+        return group;
+    }
+
+    function updateUploadPlaceholder(group, text) {
+        const body = group.querySelector(".chat-bubble .body");
+        if (body) body.textContent = text;
+    }
+
+    function removeUploadPlaceholder(group) {
+        if (group && group.parentNode) {
+            group.remove();
+        }
+    }
+
+    function scrollChatToBottom() {
+        const chat = document.querySelector(".chat-content");
+        chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+    }
+
+    function updatePlaceholderState() {
+        if (rawInput.value.trim() === "") {
+            chatInput.classList.add("is-empty");
+        } else {
+            chatInput.classList.remove("is-empty");
+        }
+    }
+
+    function addImageToUI(message, isSelf) {
+        const sideClass = isSelf ? "self" : "other";
+        const avatarUrl = isSelf ? SELF_AVATAR : OTHER_AVATAR;
+
+        const group = document.createElement("div");
+        group.className = `chat-group ${sideClass}`;
+
+        group.innerHTML = `
+            <div class="name-tag">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body">${escapeHtml(message.userName)}</div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+
+            <div class="chat-bubble ${sideClass}">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body">
+                    <img src="${message.messageContent}" class="chat-image"/>
+                </div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+
+            <div class="avatar" style="background-image: url('${avatarUrl}')"></div>
+        `;
+
+        const chatContent = document.querySelector(".chat-content");
+        chatContent.appendChild(group);
+
+        const img = group.querySelector("img");
+        img.onload = () => {
+            chatContent.scrollTo({
+                top: chatContent.scrollHeight,
+                behavior: "smooth"
+            });
+        };
+    }
+
+    function addFileToUI(message, isSelf) {
+        const sideClass = isSelf ? "self" : "other";
+        const avatarUrl = isSelf ? SELF_AVATAR : OTHER_AVATAR;
+
+        const fileName = message.messageContent.split("/").pop();
+
+        const group = document.createElement("div");
+        group.className = `chat-group ${sideClass}`;
+
+        group.innerHTML = `
+            <div class="name-tag">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body">${escapeHtml(message.userName)}</div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+
+            <div class="chat-bubble ${sideClass}">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body">
+                    <a href="${message.messageContent}"
+                       target="_blank"
+                       class="chat-file">
+                        📎 ${escapeHtml(fileName)}
+                    </a>
+                </div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+
+            <div class="avatar" style="background-image: url('${avatarUrl}')"></div>
+        `;
+
+        const chatContent = document.querySelector(".chat-content");
+        chatContent.appendChild(group);
+
+        chatContent.scrollTo({
+            top: chatContent.scrollHeight,
+            behavior: "smooth"
+        });
+    }
+
+    function addMessageToUI(message, isSelf) {
+        const sideClass = isSelf ? "self" : "other";
+        const avatarUrl = isSelf ? SELF_AVATAR : OTHER_AVATAR;
+
+        const group = document.createElement("div");
+        group.className = `chat-group ${sideClass}`;
+
+        group.innerHTML = `
+            <div class="name-tag">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body">${escapeHtml(message.userName)}</div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+
+            <div class="chat-bubble ${sideClass}">
+                <div class="tl"></div><div class="t"></div><div class="tr"></div>
+                <div class="l"></div>
+                <div class="body" data-text="${escapeHtml(message.messageContent)}"></div>
+                <div class="r"></div>
+                <div class="bl"></div><div class="d"></div><div class="br"></div>
+            </div>
+
+            <div class="avatar" style="background-image: url('${avatarUrl}')"></div>
+        `;
+
+        const chatContent = document.querySelector(".chat-content");
+        chatContent.appendChild(group);
+
+        const msgBody = group.querySelector(".chat-bubble .body");
+        msgBody.innerHTML = renderTextWithEmojis(msgBody.dataset.text);
+
+        chatContent.scrollTo({ top: 999999, behavior: "smooth" });
+    }
+
+    /* ================= EMOJI MAP ================= */
+    const EMOJIS = {
+        ":normal:": "@Url.Content("~/asset/component/Emoji/emoji-frame1.png")",
+        ":happy:": "@Url.Content("~/asset/component/Emoji/emoji-frame2.png")",
+        ":sad:": "@Url.Content("~/asset/component/Emoji/emoji-frame3.png")",
+        ":nuh:": "@Url.Content("~/asset/component/Emoji/emoji-frame4.png")",
+        ":angry:": "@Url.Content("~/asset/component/Emoji/emoji-frame5.png")",
+        ":cute:": "@Url.Content("~/asset/component/Emoji/emoji-frame6.png")",
+        ":dumb:": "@Url.Content("~/asset/component/Emoji/emoji-frame7.png")",
+        ":bored:": "@Url.Content("~/asset/component/Emoji/emoji-frame8.png")",
+        ":phungductiep:": "@Url.Content("~/asset/component/Emoji/emoji-frame9.png")",
+        ":vuhaiminhca:": "@Url.Content("~/asset/component/Emoji/emoji-frame10.png")",
+        ":wood:": "@Url.Content("~/asset/component/Emoji/wood.png")",
+        ":wooden-sword:": "@Url.Content("~/asset/component/Emoji/wooden-sword.png")",
+        ":iron-sword:": "@Url.Content("~/asset/component/Emoji/iron-sword.png")",
+        ":stone:": "@Url.Content("~/asset/component/Emoji/stone.png")",
+        ":mushroom:": "@Url.Content("~/asset/component/Emoji/mushroom.png")",
+    };
+
+    /* ================= ELEMENTS ================= */
+    const chatInput = document.getElementById("chat-input");
+    const rawInput  = document.getElementById("chat-raw");
+    const emojiUI   = document.getElementById("emoji-ui");
+    const emojiBtn  = document.getElementById("emoji-btn");
+    const emojiGrid = document.querySelector(".emoji-content");
+
+    /* ================= UTIL ================= */
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    /* ================= RENDER ================= */
+    function renderFromRaw() {
+        if (rawInput.value === "") {
+            chatInput.innerHTML = "";
+            updatePlaceholderState();
+            return;
+        }
+
+        let html = renderTextWithEmojis(rawInput.value);
+
+        chatInput.innerHTML = html;
+        updatePlaceholderState();
+    }
+
+    function renderTextWithEmojis(rawText) {
+        let html = escapeHtml(rawText);
+
+        html = html.replace(/\n/g, "<br>");
+
+        for (const [code, src] of Object.entries(EMOJIS)) {
+            const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            html = html.replace(
+                new RegExp(escaped, "g"),
+                `<img src="${src}" class="inline-emoji" draggable="false" data-code="${code}">`
+            );
+        }
+
+        return html;
+    }
+
+    /* ================= PARSE BACK ================= */
+    function syncRawFromInput() {
+        let text = "";
+
+        chatInput.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                text += node.textContent;
+            }
+            else if (node.nodeName === "BR") {
+                text += "\n";
+            }
+            else if (node.nodeName === "IMG" && node.dataset.code) {
+                text += node.dataset.code;
+            }
+        });
+
+        rawInput.value = text;
+    }
+
+    chatInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") e.preventDefault();
+    });
+
+
+    /* ================= CARET ================= */
+    function placeCaretAtEnd(el) {
+        el.focus();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+    }
+
+    function tryConvertEmojiAtCaret() {
+        const sel = window.getSelection();
+        if (!sel.rangeCount) return;
+
+        const range = sel.getRangeAt(0);
+        const node = range.startContainer;
+
+        if (node.nodeType !== Node.TEXT_NODE) return;
+
+        const text = node.textContent;
+        const match = text.match(/(:[a-zA-Z0-9_]+:)$/);
+        if (!match) return;
+
+        const code = match[1];
+        const src = EMOJIS[code];
+        if (!src) return;
+
+        // split text node
+        const before = text.slice(0, text.length - code.length);
+        node.textContent = before;
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "inline-emoji";
+        img.dataset.code = code;
+        img.draggable = false;
+
+        const space = document.createTextNode(" ");
+
+        range.setStartAfter(node);
+        range.insertNode(space);
+        range.insertNode(img);
+
+        // move caret after emoji
+        range.setStartAfter(space);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+
+        syncRawFromInput();
+    }
+
+    function insertEmojiAtCaret(code) {
+        const sel = window.getSelection();
+        if (!sel.rangeCount) return;
+
+        const range = sel.getRangeAt(0);
+        range.deleteContents();
+
+        const img = document.createElement("img");
+        img.src = EMOJIS[code];
+        img.className = "inline-emoji";
+        img.dataset.code = code;
+        img.draggable = false;
+
+        range.insertNode(img);
+
+        // move caret AFTER emoji
+        range.setStartAfter(img);
+        range.setEndAfter(img);
+        sel.removeAllRanges();
+        sel.addRange(range);
+
+        syncRawFromInput();
+    }
+
+
+    /* ================= INPUT EVENTS ================= */
+    chatInput.addEventListener("input", () => {
+        syncRawFromInput();
+        updatePlaceholderState();
+        tryConvertEmojiAtCaret();
+    });
+
+    /* ================= EMOJI BUTTON ================= */
+    emojiBtn.addEventListener("click", () => {
+        emojiUI.style.display =
+            emojiUI.style.display === "block" ? "none" : "block";
+    });
+
+    /* ================= EMOJI GRID ================= */
+    emojiGrid.innerHTML = "";
+
+    Object.entries(EMOJIS).forEach(([code, src]) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "emoji-item";
+        img.title = code;
+
+        img.onclick = () => {
+            insertEmojiAtCaret(code);
+            emojiUI.style.display = "none";
+        };
+
+        placeCaretAtEnd(chatInput);
+        emojiGrid.appendChild(img);
+    });
+
+    /* ================= INIT ================= */
+    rawInput.value = "";
+    renderFromRaw();
+
+    document.querySelectorAll(".chat-bubble .body").forEach(body => {
+        const rawText = body.dataset.text;
+        if (!rawText) return;
+
+        body.innerHTML = renderTextWithEmojis(rawText);
+    });
+
+    async function startConnection() {
+        if (connection.state !== signalR.HubConnectionState.Disconnected) return;
+
+        try {
+            await connection.start();
+            console.log("Connected to chat hub");
+            await connection.invoke("JoinChat", myUserName);
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    connection.on("ReceiveHistory", messages => {
+        messages.forEach(msg => {
+            const isSelf = msg.userID === myUserId;
+
+            if (msg.messageType === 2) {
+                addImageToUI(msg, isSelf);
+            }
+            else if (msg.messageType === 3) {
+                addFileToUI(msg, isSelf);
+            }
+            else {
+                addMessageToUI(msg, isSelf);
+            }
+        });
+    });
+
+    connection.on("ReceiveMessage", msg => {
+        const isSelf = msg.userID === myUserId;
+
+        if (msg.messageType === 2) {
+            addImageToUI(msg, isSelf);
+        }
+        else if (msg.messageType === 3) {
+            addFileToUI(msg, isSelf);
+        }
+        else {
+            addMessageToUI(msg, isSelf);
+        }
+    });
+
+    connection.on("ReceiveNotification", text => {
+        addSystemMessage(text);
+    });
+
+    connection.on("ReceiveSelf", user => {
+        myUserId = user.userID;
     });
 </script>
